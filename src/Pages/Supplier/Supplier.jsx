@@ -4,13 +4,15 @@ import Loader from "@/components/Loader";
 import DeleteDialog from "@/components/DeleteForm";
 import useGet from "@/hooks/useGet";
 import useDelete from "@/hooks/useDelete";
+import { useTranslation } from "react-i18next";
 
 const Supplier = () => {
   const { data, loading, error, refetch } = useGet("/api/admin/supplier");
   const { deleteData, loading: deleting } = useDelete(
     "/api/admin/supplier/delete"
   );
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const [deleteTarget, setDeleteTarget] = useState(null);
   const suppliers = data?.suppliers || [];
 
@@ -24,7 +26,7 @@ const Supplier = () => {
   };
 
   const renderImage = (url) => {
-    if (!url) return <span className="text-gray-400">No Image</span>;
+    if (!url) return <span className="text-gray-400">{t("NoImage")}</span>;
     return (
       <img
         src={url}
@@ -35,25 +37,25 @@ const Supplier = () => {
   };
 
   const columns = [
-    { key: "username", header: "Username", filterable: true },
-    { key: "company_name", header: "Company Name", filterable: true },
-    { key: "email", header: "Email", filterable: true },
-    { key: "address", header: "Address", filterable: true },
+    { key: "username", header: t("Username"), filterable: true },
+    { key: "company_name", header: t("CompanyName"), filterable: true },
+    { key: "email", header: t("Email"), filterable: true },
+    { key: "address", header: t("Address"), filterable: true },
     {
       key: "cityId",
-      header: "City",
+      header: t("City"),
       filterable: true,
-      render: (_, row) => row.cityId?.name || <span className="text-gray-400">No City</span>,
+      render: (_, row) => row.cityId?.name || <span className="text-gray-400">{t("NoCity")}</span>,
     },
     {
       key: "countryId",
-      header: "Country",
+      header: t("Country"),
       filterable: true,
-      render: (_, row) => row.countryId?.name || <span className="text-gray-400">No Country</span>,
+      render: (_, row) => row.countryId?.name || <span className="text-gray-400">{t("NoCountry")}</span>,
     },
     {
       key: "image",
-      header: "Image",
+      header: t("Image"),
       filterable: false,
       render: renderImage,
     },
@@ -70,11 +72,11 @@ const Supplier = () => {
       <DataTable
         data={suppliers}
         columns={columns}
-        title="Supplier Management"
+        title={t("Supplier Management")}
+        addButtonText={t("Add Supplier")}
         onAdd={() => alert("Add new supplier clicked!")}
         onEdit={(item) => alert(`Edit supplier: ${item.username}`)}
         onDelete={(item) => setDeleteTarget(item)}
-        addButtonText="Add Supplier"
         addPath="add"
         editPath={(item) => `edit/${item._id}`}
         itemsPerPage={10}
@@ -84,8 +86,8 @@ const Supplier = () => {
 
       {deleteTarget && (
         <DeleteDialog
-          title="Delete Supplier"
-          message={`Are you sure you want to delete supplier "${
+          title={t("Delete Supplier")}
+          message={` ${t("Are you sure you want to delete supplier")} "${
             deleteTarget.username || deleteTarget.company_name
           }"?`}
           onConfirm={() => handleDelete(deleteTarget)}

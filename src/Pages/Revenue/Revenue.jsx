@@ -3,10 +3,12 @@ import DataTable from "@/components/DataTable";
 import Loader from "@/components/Loader";
 import useGet from "@/hooks/useGet";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const Revenues = () => {
   const { data, loading, error } = useGet("/api/admin/revenue");
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const navigate = useNavigate();
 
   // ✅ البيانات جاية داخل revenues
@@ -17,42 +19,42 @@ const Revenues = () => {
   const columns = [
     {
       key: "name",
-      header: "Revenue Name",
+      header: t("RevenueName"),
       filterable: true,
     },
     {
       key: "amount",
-      header: "Amount",
+      header: t("Amount"),
       filterable: true,
-      render: (value) => `${value} EGP`,
+      render: (value) => `${value} ${t("EGP")}`,
     },
     {
       key: "Category_id.name",
-      header: "Category",
+      header: t("Category"),
       filterable: true,
       render: (_, item) => item?.Category_id?.name || "-",
     },
     {
       key: "Category_id.ar_name",
-      header: "Arabic Category",
+      header: t("ArabicCategory"),
       filterable: true,
       render: (_, item) => item?.Category_id?.ar_name || "-",
     },
     {
       key: "financial_accountId.name",
-      header: "Financial Account",
+      header: t("FinancialAccount"),
       filterable: true,
       render: (_, item) => item?.financial_accountId?.name || "-",
     },
     {
       key: "admin_id.username",
-      header: "Created By",
+      header: t("CreatedBy"),
       filterable: true,
       render: (_, item) => item?.admin_id?.username || "-",
     },
     {
       key: "note",
-      header: "Note",
+      header: t("Note"),
       filterable: true,
     },
 
@@ -63,7 +65,7 @@ const Revenues = () => {
   if (error)
     return (
       <div className="p-6 bg-red-50 border border-red-200 rounded-lg">
-        <p className="text-red-600 font-medium">Error loading revenues</p>
+        <p className="text-red-600 font-medium">{t("Errorloadingrevenues")}</p>
         <p className="text-red-500 text-sm mt-1">{error}</p>
       </div>
     );
@@ -73,10 +75,10 @@ const Revenues = () => {
       <DataTable
         data={revenues}
         columns={columns}
-        title="Revenues Management"
+        title={t("RevenuesManagement")}
+        addButtonText={t("Add Revenue")}
         onAdd={() => navigate("add")}
         onEdit={() => {}}
-        addButtonText="Add Revenue"
         addPath="add"
         editPath={(item) => `edit/${item._id}`}
         itemsPerPage={10}

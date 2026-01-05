@@ -9,6 +9,7 @@ import useDelete from "@/hooks/useDelete";
 import api from "@/api/api";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const Unit = () => {
   const { data, loading, error, refetch } = useGet("/api/admin/units");
@@ -21,7 +22,8 @@ const Unit = () => {
   
   const navigate = useNavigate();
   const units = data?.units || [];
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const handleDelete = async (item) => {
     try {
       await deleteData(`/api/admin/units/${item._id}`);
@@ -47,7 +49,7 @@ const Unit = () => {
       await deleteData("/api/admin/units", { ids: bulkDeleteIds });
 
       refetch();
-      toast.success(`Successfully deleted ${bulkDeleteIds.length} unit${bulkDeleteIds.length > 1 ? 's' : ''}`);
+toast.success(t("UnitsDeletedSuccessfully", { count: bulkDeleteIds.length }));
     } catch (err) {
       console.error("Bulk delete error:", err);
       // Error toast is already handled by useDelete hook
@@ -59,7 +61,7 @@ const Unit = () => {
 
   const handleExport = (dataToExport) => {
     if (!dataToExport?.length) {
-      toast.error("No data found");
+      toast.error(t("No data found"));
       return;
     }
 
@@ -106,7 +108,7 @@ const Unit = () => {
       refetch();
     } catch (err) {
       console.error("Import failed:", err);
-      toast.error("Failed to read Excel file");
+      toast.error(t("Failed to read Excel file"));
     }
   };
 
@@ -137,10 +139,10 @@ const Unit = () => {
     setUpdatingId(item._id);
     try {
       await api.put(`/api/admin/units/${item._id}`, { status: !item.status });
-      toast.success("Status updated successfully!");
+      toast.success(t("Status updated successfully"));
       refetch();
     } catch (err) {
-      toast.error("Failed to update status",err);
+      toast.error(t("Failed to update status"),err);
     } finally {
       setUpdatingId(null);
     }
@@ -155,9 +157,19 @@ const Unit = () => {
         disabled={updatingId === item._id}
         className="sr-only peer"
       />
-      <div className="w-11 h-6 bg-gray-300 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+      <div
+      
+ className={`
+      w-11 h-6 bg-gray-300 rounded-full peer 
+      peer-checked:bg-primary 
+      after:content-[''] after:absolute after:top-[2px] after:bg-white  after:rounded-full after:h-5 after:w-5 after:transition-all 
+      ${isRTL 
+        ? "peer-checked:after:-translate-x-full" 
+        : "peer-checked:after:translate-x-full"}
+      after:start-[2px]
+    `}></div>
       {updatingId === item._id && (
-        <span className="ml-2 text-xs text-gray-500">Updating...</span>
+        <span className="ml-2 text-xs text-gray-500">{t("Updating")}</span>
       )}
     </label>
   );
@@ -219,25 +231,25 @@ const Unit = () => {
   const columns = [
     {
       key: "name",
-      header: "Unit Details",
+      header: t("Unit Details"),
       filterable: true,
       render: (_, item) => renderUnitInfo(item),
     },
     {
       key: "base_unit",
-      header: "Base Unit",
+      header: t("Base Unit"),
       filterable: false,
       render: (_, item) => renderBaseUnit(item),
     },
     {
       key: "operator",
-      header: "Conversion",
+      header: t("Conversion"),
       filterable: false,
       render: (_, item) => renderConversion(item),
     },
     {
       key: "is_base_unit",
-      header: "Is Base Unit",
+      header:t( "Is Base Unit"),
       filterable: true,
       render: (value) => (
         <span
@@ -252,13 +264,13 @@ const Unit = () => {
               value ? "bg-green-500" : "bg-gray-400"
             }`}
           />
-          {value ? "Yes" : "No"}
+          {value ? t("Yes") :t("No")}
         </span>
       ),
     },
     {
       key: "status",
-      header: "Status",
+      header: t("Status"),
       filterable: false,
       render: (value, item) => renderStatusSwitch(value, item),
     },
@@ -268,7 +280,7 @@ const Unit = () => {
   if (error)
     return (
       <div className="p-6 bg-red-50 border border-red-200 rounded-lg">
-        <p className="text-red-600 font-medium">Error loading units</p>
+        <p className="text-red-600 font-medium">{t("Error loading units")}</p>
         <p className="text-red-500 text-sm mt-1">{error}</p>
       </div>
     );
@@ -278,7 +290,7 @@ const Unit = () => {
       <DataTable
         data={units}
         columns={columns}
-        title="Unit Management"
+        title={t("Unit Management")}
         onAdd={() => navigate("add")}
         onEdit={(item) => {}} // DataTable handles navigation via editPath
         onDelete={(item) => setDeleteTarget(item)}
@@ -286,7 +298,7 @@ const Unit = () => {
         onExport={handleExport}
         onImport={handleImport}
         downloadTemplate={downloadTemplate}
-        addButtonText="Add Unit"
+        addButtonText={t("Add Unit")}
         addPath="add"
         editPath={(item) => `edit/${item._id}`}
         itemsPerPage={10}
@@ -297,8 +309,8 @@ const Unit = () => {
       {/* Delete Dialog */}
       {deleteTarget && (
         <DeleteDialog
-          title="Delete Unit"
-          message={`Are you sure you want to delete unit "${deleteTarget.name}"?`}
+     title={t("DeleteUnit")}
+message={t("ConfirmDeleteUnit", { name: deleteTarget.name })}
           onConfirm={() => handleDelete(deleteTarget)}
           onCancel={() => setDeleteTarget(null)}
           loading={deleting}
@@ -308,9 +320,9 @@ const Unit = () => {
       {/* Bulk Delete Dialog */}
       {bulkDeleteIds && (
         <DeleteDialog
-          title="Delete Multiple Units"
-          message={`Are you sure you want to delete ${bulkDeleteIds.length} unit${bulkDeleteIds.length > 1 ? 's' : ''}? This action cannot be undone.`}
-          onConfirm={confirmBulkDelete}
+        title={t("DeleteMultipleUnits")}
+message={t("ConfirmDeleteMultipleUnits", { count: bulkDeleteIds.length })}
+  onConfirm={confirmBulkDelete}
           onCancel={() => setBulkDeleteIds(null)}
           loading={bulkDeleting}
         />

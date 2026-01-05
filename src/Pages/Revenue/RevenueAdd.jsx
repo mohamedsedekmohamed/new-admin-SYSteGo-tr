@@ -5,8 +5,11 @@ import useGet from "@/hooks/useGet";
 import api from "@/api/api";
 import { toast } from "react-toastify";
 import Loader from "@/components/Loader";
+import { useTranslation } from "react-i18next";
 
 const RevenueAdd = () => {
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const navigate = useNavigate();
 
   /* =========================
@@ -34,40 +37,40 @@ const RevenueAdd = () => {
     () => [
       {
         key: "name",
-        label: "Revenue Name",
+        label: t("RevenueName"),
         type: "text",
         required: true,
         placeholder: "e.g. Robabicia",
       },
       {
         key: "amount",
-        label: "Amount",
+        label: t("Amount"),
         type: "number",
         required: true,
         placeholder: "e.g. 500",
       },
       {
         key: "Category_id",
-        label: "Category",
+        label: t("Category"),
         type: "select",
         required: true,
         options: categoryOptions,
-        placeholder: "Select category",
+        placeholder: t("Selectcategory"),
       },
       {
         key: "financial_accountId",
-        label: "Financial Account",
+        label: t("FinancialAccount"),
         type: "select",
         required: true,
         options: accountOptions,
-        placeholder: "Select account",
+        placeholder: t("Selectaccount"),
       },
       {
         key: "note",
-        label: "Note",
+        label:t( "Note"),
         type: "textarea",
         required: false,
-        placeholder: "Monthly payment",
+        placeholder: t("Monthlypayment"),
       },
     ],
     [categoryOptions, accountOptions]
@@ -88,7 +91,7 @@ const RevenueAdd = () => {
 
       await api.post("/api/admin/revenue", payload);
 
-      toast.success("Revenue added successfully!");
+      toast.success(t("Revenueaddedsuccessfully"));
       navigate("/revenue");
     } catch (err) {
       console.error("❌ Error adding revenue:", err);
@@ -96,7 +99,7 @@ const RevenueAdd = () => {
       const message =
         err.response?.data?.message ||
         err.response?.data?.error?.message ||
-        "Failed to add revenue";
+        t("Failedtoaddrevenue");
 
       toast.error(message);
     }
@@ -107,8 +110,8 @@ const RevenueAdd = () => {
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       <AddPage
-        title="Add New Revenue"
-        description="Create a new revenue entry"
+        title={t("AddNewRevenue")}
+        description={t("Createanewrevenueentry")}
         fields={fields}
         onSubmit={handleSubmit}
         onCancel={() => navigate("/revenue")}
@@ -119,7 +122,7 @@ const RevenueAdd = () => {
           financial_accountId: "",
           note: "",
         }}
-        submitButtonText="Create Revenue"
+        submitButtonText={t("CreateRevenue")}
       />
     </div>
   );

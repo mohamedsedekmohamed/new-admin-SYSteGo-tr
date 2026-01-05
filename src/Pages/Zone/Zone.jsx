@@ -4,6 +4,7 @@ import Loader from "@/components/Loader";
 import DeleteDialog from "@/components/DeleteForm";
 import useGet from "@/hooks/useGet";
 import useDelete from "@/hooks/useDelete";
+import { useTranslation } from "react-i18next";
 
 const Zone = () => {
   const { data, loading, error, refetch } = useGet("/api/admin/zone");
@@ -11,7 +12,8 @@ const Zone = () => {
 
   const [deleteTarget, setDeleteTarget] = useState(null);
   const zones = data?.zones || [];
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const handleDelete = async (item) => {
     try {
       await deleteData(`/api/admin/zone/${item._id}`);
@@ -24,37 +26,37 @@ const Zone = () => {
 const columns = [
   { 
     key: "name", 
-    header: "Zone Name", 
+    header: t("ZoneName"), 
     filterable: true, 
     render: (value, row) => row.name || "N/A" 
   },
   { 
     key: "ar_name", 
-    header: "Zone Name (Arabic)", 
+    header: t("ZoneName(Arabic)"), 
     filterable: true, 
     render: (value, row) => row.ar_name || "N/A" 
   },
   { 
     key: "cityId.name", 
-    header: "City Name", 
+    header: t("CityName"), 
     filterable: true, 
     render: (value, row) => row.cityId?.name || "N/A" 
   },
   { 
     key: "cityId.ar_name", 
-    header: "City Name (Arabic)", 
+    header: t("CityName(Arabic)"), 
     filterable: true, 
     render: (value, row) => row.cityId?.ar_name || "N/A" 
   },
   { 
     key: "cost", 
-    header: "Shipping Cost", 
+    header: t("Shipping Cost"), 
     filterable: true, 
     render: (value, row) => row.cost ?? 0 
   },
   { 
     key: "countryId.name", 
-    header: "Country", 
+    header: t("CountryName"), 
     filterable: true, 
     render: (value, row) => row.countryId?.name || "N/A" 
   },
@@ -70,11 +72,11 @@ const columns = [
       <DataTable
         data={zones}
         columns={columns}
-        title="Zone Management"
+        title={t("Zone Management")}
+        addButtonText={t("Add Zone")}
         onAdd={() => alert("Add new zone clicked!")}
         onEdit={(item) => alert(`Edit zone: ${item.name}`)}
         onDelete={(item) => setDeleteTarget(item)}
-        addButtonText="Add Zone"
         addPath="add"
         editPath={(item) => `edit/${item._id}`}
         itemsPerPage={10}
@@ -84,8 +86,8 @@ const columns = [
 
       {deleteTarget && (
         <DeleteDialog
-          title="Delete Zone"
-          message={`Are you sure you want to delete zone "${deleteTarget.name}"?`}
+          title={t("Delete Zone")}
+          message={`${t("Are you sure you want to delete zone")} "${deleteTarget.name}"?`}
           onConfirm={() => handleDelete(deleteTarget)}
           onCancel={() => setDeleteTarget(null)}
           loading={deleting}

@@ -6,10 +6,12 @@ import api from "@/api/api";
 import { toast } from "react-toastify";
 import Loader from "@/components/Loader";
 import usePost from "@/hooks/usePost";
+import { useTranslation } from "react-i18next";
 
 const SupplierAdd = () => {
   const navigate = useNavigate();
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   // ⭐️ نفس المتغيرات المستخدمة في Edit
   const [allCountries, setAllCountries] = useState([]); // كل الدول
   const [allCitiesByCountry, setAllCitiesByCountry] = useState({}); // مدن مفهرسة حسب الدولة
@@ -28,14 +30,14 @@ const SupplierAdd = () => {
   // ✅ الحقول (متطابقة مع Edit)
   const fields = useMemo(
     () => [
-      { key: "username", label: "Username", required: true },
-      { key: "company_name", label: "Company Name", required: true },
-      { key: "email", label: "Email", type: "email", required: true },
-      { key: "phone_number", label: "Phone Number", required: true },
-      { key: "address", label: "Address", required: true },
+      { key: "username", label: t("Username"), required: true },
+      { key: "company_name", label: t("CompanyName"), required: true },
+      { key: "email", label: "Email", type: t("email"), required: true },
+      { key: "phone_number", label: t("PhoneNumber"), required: true },
+      { key: "address", label: t("Address"), required: true },
       {
         key: "countryId",
-        label: "Country",
+        label: t("Country"),
         type: "select",
         required: true,
         options: allCountries.map((country) => ({
@@ -50,7 +52,7 @@ const SupplierAdd = () => {
       },
       {
         key: "cityId",
-        label: "City",
+        label:t("City"),
         type: "select",
         required: true,
         options: availableCities.map((city) => ({
@@ -58,9 +60,9 @@ const SupplierAdd = () => {
           label: city.name,
         })),
         disabled: !selectedCountryId || availableCities.length === 0 || fetchingLists,
-        placeholder: fetchingLists ? "Loading cities..." : "Select city",
+        placeholder: fetchingLists ? t("Loading cities...") : t("Select city"),
       },
-      { key: "image", label: "Image", type: "image", required: true },
+      { key: "image", label: t("Image"), type: "image", required: true },
     ],
     [allCountries, availableCities, selectedCountryId, fetchingLists]
   );
@@ -87,7 +89,7 @@ const SupplierAdd = () => {
         setAllCountries(countriesList);
         setAllCitiesByCountry(citiesByCountry);
       } catch (err) {
-        toast.error("Failed to load countries and cities");
+        toast.error(t("Failed to load countries and cities"));
         console.error("❌ Error loading lists:", err);
       } finally {
         setFetchingLists(false);
@@ -101,13 +103,13 @@ const SupplierAdd = () => {
   const handleSubmit = async (formData) => {
     try {
       await postData(formData);
-      toast.success("Supplier added successfully! 🎉");
+      toast.success(t("Supplier added successfully"));
       navigate("/supplier");
     } catch (err) {
       const errorMessage =
         err.response?.data?.error?.message ||
         err.response?.data?.message ||
-        "Failed to add supplier";
+        t("Failed to add supplier");
 
       const errorDetails = err.response?.data?.error?.details;
 
@@ -127,8 +129,8 @@ const SupplierAdd = () => {
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       <AddPage
-        title="Add Supplier"
-        description="Fill in the supplier information and upload image"
+        title={t("Add Supplier")}
+        description={t("Fill in the supplier information and upload image")}
         fields={fields}
         onSubmit={handleSubmit}
         onCancel={() => navigate("/supplier")}

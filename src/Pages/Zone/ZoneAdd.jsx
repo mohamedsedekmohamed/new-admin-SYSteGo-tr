@@ -6,6 +6,7 @@ import api from "@/api/api";
 import { toast } from "react-toastify";
 import usePost from "@/hooks/usePost";
 import Loader from "@/components/Loader";
+import { useTranslation } from "react-i18next";
 
 const ZoneAdd = () => {
   const navigate = useNavigate();
@@ -13,7 +14,8 @@ const ZoneAdd = () => {
   const [countries, setCountries] = useState([]);
   const [selectedCountryId, setSelectedCountryId] = useState("");
   const [fetching, setFetching] = useState(true);
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const { postData, loading: submitting } = usePost("/api/admin/zone");
 
   // 🔹 جلب الدول (والمدن جواها)
@@ -25,7 +27,7 @@ const ZoneAdd = () => {
 
         setCountries(res.data?.data?.countries || []);
       } catch (err) {
-        toast.error("Failed to load countries and cities");
+        toast.error(t("Failed to load countries and cities"));
         console.error(err);
       } finally {
         setFetching(false);
@@ -57,12 +59,12 @@ const ZoneAdd = () => {
   // 🔹 إعداد الحقول
   const fields = useMemo(() => {
     return [
-      { key: "name", label: "Zone Name", required: true },
-       { key: "ar_name", label: "Zone Name(Arabic)", required: true },
+      { key: "name", label: t("ZoneName"), required: true },
+       { key: "ar_name", label: t("ZoneName(Arabic)"), required: true },
 
       {
         key: "countryId",
-        label: "Country",
+        label: t("Country"),
         type: "select",
         required: true,
         options: countryOptions,
@@ -81,14 +83,14 @@ const ZoneAdd = () => {
 
       {
         key: "cityId",
-        label: "City",
+        label: t("City"),
         type: "select",
         required: true,
         options: cityOptions,
         disabled: !selectedCountryId || fetching,
       },
 
-      { key: "cost", label: "Cost", type: "number", required: true },
+      { key: "cost", label: t("Cost"), type: "number", required: true },
     ];
   }, [countryOptions, cityOptions, fetching, selectedCountryId]);
 
@@ -105,13 +107,13 @@ const ZoneAdd = () => {
 
       await postData(payload);
 
-      toast.success("Zone added successfully 🎉");
+      toast.success(t("Zone added successfully"));
       navigate("/zone");
     } catch (err) {
       const msg =
         err.response?.data?.error?.message ||
         err.response?.data?.message ||
-        "Failed to add zone";
+        t("Failed to add zone");
 
       toast.error(msg);
       console.error(err.response?.data);
@@ -123,8 +125,8 @@ const ZoneAdd = () => {
   return (
     <div className="p-6">
       <AddPage
-        title="Add Zone"
-        description="Select country then city, and enter zone cost"
+        title={t("Add Zone")}
+        description={t("Select country then city, and enter zone cost")}
         fields={fields}
         onSubmit={handleSubmit}
         onCancel={() => navigate("/zone")}

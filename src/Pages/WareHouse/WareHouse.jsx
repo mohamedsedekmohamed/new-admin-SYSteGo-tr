@@ -6,8 +6,11 @@ import Loader from "@/components/Loader";
 import DeleteDialog from "@/components/DeleteForm";
 import useGet from "@/hooks/useGet";
 import useDelete from "@/hooks/useDelete";
+import { useTranslation } from "react-i18next";
 
 const WareHouse = () => {
+  const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const navigate = useNavigate(); // هنا نستخدم navigate
   const { data, loading, error, refetch } = useGet("/api/admin/warehouse");
   const { deleteData, loading: deleting } = useDelete("/api/admin/warehouse/delete");
@@ -27,7 +30,7 @@ const WareHouse = () => {
   const columns = [
 {
   key: "name",
-  header: "Name",
+  header: t("Name"),
   filterable: true,
 render: (value, row) => (
   <span
@@ -40,11 +43,11 @@ render: (value, row) => (
 )
 
 },
-    { key: "address", header: "Address", filterable: true },
-    { key: "phone", header: "Phone", filterable: true },
-    { key: "email", header: "Email", filterable: true },
-    { key: "number_of_products", header: "Products", filterable: false },
-    { key: "stock_Quantity", header: "Stock Quantity", filterable: false },
+    { key: "address", header: t("Address"), filterable: true },
+    { key: "phone", header: t("Phone"), filterable: true },
+    { key: "email", header:t("Email"), filterable: true },
+    { key: "number_of_products", header: t("Products"), filterable: false },
+    { key: "stock_Quantity", header: t("Stock Quantity"), filterable: false },
   ];
 
   if (loading) return <Loader />;
@@ -55,11 +58,11 @@ render: (value, row) => (
       <DataTable
         data={warehouses}
         columns={columns}
-        title="Warehouse Management"
+        title={t("Warehouse Management")}
+        addButtonText={t("Add warehouse")}
         onAdd={() => alert("Add new warehouse clicked!")}
         onEdit={(item) => alert(`Edit warehouse: ${item.name}`)}
         onDelete={(item) => setDeleteTarget(item)}
-        addButtonText="Add warehouse"
         addPath="add"
         editPath={(item) => `edit/${item._id}`}
         itemsPerPage={10}
@@ -69,8 +72,8 @@ render: (value, row) => (
 
       {deleteTarget && (
         <DeleteDialog
-          title="Delete Warehouse"
-          message={`Are you sure you want to delete warehouse "${deleteTarget.name}"?`}
+          title={t("Delete Warehouse")}
+          message={`${t("Are you sure you want to delete warehouse")} "${deleteTarget.name}"?`}
           onConfirm={() => handleDelete(deleteTarget)}
           onCancel={() => setDeleteTarget(null)}
           loading={deleting}

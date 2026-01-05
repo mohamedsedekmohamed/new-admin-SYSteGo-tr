@@ -7,11 +7,13 @@ import api from "@/api/api";
 import { toast } from "react-toastify";
 import Loader from "@/components/Loader";
 import AddPage from "@/components/AddPage";
+import { useTranslation } from "react-i18next";
 
 export default function RevenueEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const isEdit = Boolean(id);
 
   const { putData, loading: updating } = usePut(
@@ -47,40 +49,40 @@ export default function RevenueEdit() {
     () => [
       {
         key: "name",
-        label: "Revenue Name",
+        label: t("RevenueName"),
         type: "text",
         required: true,
         placeholder: "e.g. Robabicia",
       },
       {
         key: "amount",
-        label: "Amount",
+        label: t("Amount"),
         type: "number",
         required: true,
         placeholder: "e.g. 500",
       },
       {
         key: "Category_id",
-        label: "Category",
+        label: t("Category"),
         type: "select",
         required: true,
         options: categoryOptions,
-        placeholder: "Select category",
+        placeholder: t("Selectcategory"),
       },
       {
         key: "financial_accountId",
-        label: "Financial Account",
+        label: t("FinancialAccount"),
         type: "select",
         required: true,
         options: accountOptions,
-        placeholder: "Select account",
+        placeholder: t("Selectaccount"),
       },
       {
         key: "note",
-        label: "Note",
+        label: t("Note"),
         type: "textarea",
         required: false,
-        placeholder: "Monthly payment",
+        placeholder: t("Monthlypayment"),
       },
     ],
     [categoryOptions, accountOptions]
@@ -98,7 +100,7 @@ export default function RevenueEdit() {
         const revenue = res.data?.data?.revenue;
 
         if (!revenue) {
-          toast.error("Revenue not found");
+          toast.error(t("Revenue not found"));
           navigate("/revenue");
           return;
         }
@@ -111,7 +113,7 @@ export default function RevenueEdit() {
           note: revenue.note || "",
         });
       } catch (err) {
-        toast.error("Failed to load revenue data",err);
+        toast.error(t("Failed to load revenue data"),err);
         navigate("/revenue");
       } finally {
         setFetching(false);
@@ -136,16 +138,16 @@ export default function RevenueEdit() {
 
       if (isEdit) {
         await putData(payload);
-        toast.success("Revenue updated successfully!");
+        toast.success(t("Revenueupdatedsuccessfully"));
       } else {
         await postData(payload);
-        toast.success("Revenue added successfully!");
+        toast.success(t("Revenue added successfully"));
       }
 
       navigate("/revenue");
     } catch (err) {
       const message =
-        err.response?.data?.message || "Something went wrong";
+        err.response?.data?.message || t("Something went wrong");
       toast.error(message);
     }
   };
@@ -157,8 +159,9 @@ export default function RevenueEdit() {
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       <AddPage
-        title={isEdit ? "Edit Revenue" : "Add Revenue"}
-        description="Fill revenue details below"
+        title={isEdit ? t("Update Revenue") : t("Add Revenue")}
+        description={t("Fill revenue details below")}
+        submitButtonText={isEdit ? t("Update Revenue") : t("Add Revenue")}
         fields={fields}
         initialData={
           initialData || {
@@ -172,7 +175,6 @@ export default function RevenueEdit() {
         onSubmit={handleSubmit}
         onCancel={handleCancel}
         loading={updating || creating}
-        submitButtonText={isEdit ? "Update Revenue" : "Add Revenue"}
       />
     </div>
   );

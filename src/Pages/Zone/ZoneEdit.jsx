@@ -5,13 +5,15 @@ import api from "@/api/api";
 import { toast } from "react-toastify";
 import Loader from "@/components/Loader";
 import AddPage from "@/components/AddPage";
+import { useTranslation } from "react-i18next";
 
 export default function ZoneEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
 
   const { putData, loading: updating } = usePut(`/api/admin/zone/${id}`);
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const [zoneData, setZoneData] = useState(null);
   const [countries, setCountries] = useState([]);
   const [selectedCountryId, setSelectedCountryId] = useState("");
@@ -43,7 +45,7 @@ useEffect(() => {
         cost: zone?.cost || 0,
       });
     } catch (err) {
-      toast.error("Failed to fetch zone data");
+      toast.error(t("Failed to fetch zone data"));
       console.error(err);
     } finally {
       setFetching(false);
@@ -80,12 +82,12 @@ const citiesOptions = useMemo(() => {
   // 🔹 fields
   const fields = useMemo(
     () => [
-      { key: "name", label: "Zone Name", required: true },
-      { key: "ar_name", label: "Zone Name(Arabic)", required: true },
+      { key: "name", label: t("Zone Name"), required: true },
+      { key: "ar_name", label: t("ZoneName(Arabic)"), required: true },
 
   {
     key: "countryId",
-    label: "Country",
+    label: t("Country"),
     type: "select",
     required: true,
     options: countries.map((c) => ({
@@ -100,14 +102,14 @@ const citiesOptions = useMemo(() => {
 
   {
     key: "cityId",
-    label: "City",
+    label: t("City"),
     type: "select",
     required: true,
     options: citiesOptions,
     disabled: !selectedCountryId,
   },
 
-      { key: "cost", label: "Cost", type: "number", required: true },
+      { key: "cost", label: t("Cost"), type: "number", required: true },
     ],
     [countryOptions, citiesOptions, fetching, selectedCountryId]
   );
@@ -116,13 +118,13 @@ const citiesOptions = useMemo(() => {
   const handleSubmit = async (formData) => {
     try {
       await putData(formData);
-      toast.success("Zone updated successfully 🎉");
+      toast.success(t("Zone updated successfully"));
       navigate("/zone");
     } catch (err) {
       const msg =
         err.response?.data?.error?.message ||
         err.response?.data?.message ||
-        "Failed to update zone";
+       t("Failed to update zone");
 
       toast.error(msg);
       console.error(err.response?.data);
@@ -135,8 +137,8 @@ const citiesOptions = useMemo(() => {
     <div className="p-6 bg-gray-100 min-h-screen">
       {zoneData && (
         <AddPage
-          title={`Edit Zone: ${zoneData.name}`}
-          description="Update zone details"
+          title={`${t("Edit Zone")}: ${zoneData.name}`}
+          description={t("Update zone details")}
           fields={fields}
           initialData={zoneData}
           onSubmit={handleSubmit}

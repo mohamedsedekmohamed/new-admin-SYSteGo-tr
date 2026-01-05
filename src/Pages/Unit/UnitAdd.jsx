@@ -6,11 +6,13 @@ import api from "@/api/api";
 import { toast } from "react-toastify";
 import useGet from "@/hooks/useGet"; // ✅ استيراد useGet
 import Loader from "@/components/Loader";
+import { useTranslation } from "react-i18next";
 
 const UnitAdd = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   // ✅ جلب قائمة الـ Units لاستخدامها في الـ select
   const { data: unitsData, loading: unitsLoading, error: unitsError } = useGet("/api/admin/units");
 
@@ -27,21 +29,21 @@ const baseUnitOptions = unitsList.map((unit) => ({
   const fields = [
     {
       key: "name",
-      label: "Name (English)",
+      label: t("Name(English)"),
       type: "text",
       required: true,
       placeholder: "e.g. Gram",
     },
     {
       key: "ar_name",
-      label: "Name (Arabic)",
+      label: t("Name(Arabic)"),
       type: "text",
       required: true,
       placeholder: "مثال: جرام",
     },
     {
       key: "code",
-      label: "Code",
+      label: t("Code"),
       type: "text",
       required: true,
       placeholder: "e.g. G, KG, PC",
@@ -49,30 +51,30 @@ const baseUnitOptions = unitsList.map((unit) => ({
     },
 {
       key: "base_unit",
-      label: "Base Unit",
+      label: t("BaseUnit"),
       type: "select",
       required: false,
-      placeholder: unitsLoading ? "Loading units..." : "Select base unit (optional)",
+      placeholder: unitsLoading ? t("Loading units...") : t("Select base unit (optional)"),
       options: [
-        { value: "", label: "— No base unit (this is a base unit) —" },
+        { value: "", label: t("— No base unit (this is a base unit) —") },
         ...baseUnitOptions,
       ],
       disabled: unitsLoading,
     },
     {
       key: "operator",
-      label: "Operator",
+      label: t("Operator"),
       type: "select",
       required: true,
-      placeholder: "Select operator",
+      placeholder: t("Select operator"),
       options: [
-        { value: "*", label: "Multiply (*)" },
-        { value: "/", label: "Divide (/)" },
+        { value: "*", label:t("Multiply (*)") },
+        { value: "/", label: t("Divide (/)") },
       ],
     },
     {
       key: "operator_value",
-      label: "Operator Value",
+      label: t("OperatorValue"),
       type: "number",
       required: true,
       min: 0.001,
@@ -81,13 +83,13 @@ const baseUnitOptions = unitsList.map((unit) => ({
     },
     {
       key: "is_base_unit",
-      label: "Is this a Base Unit?",
+      label: t("Is this a Base Unit?"),
       type: "switch",
       required: false,
     },
     {
       key: "status",
-      label: "Active Status",
+      label: t("Active Status"),
       type: "switch",
       required: false,
     },
@@ -105,7 +107,7 @@ const baseUnitOptions = unitsList.map((unit) => ({
 
       await api.post("/api/admin/units", payload);
 
-      toast.success("Unit added successfully!");
+      toast.success(t("Unit added successfully"));
       navigate("/unit");
     } catch (err) {
       console.error("❌ Error adding unit:", err);
@@ -113,7 +115,7 @@ const baseUnitOptions = unitsList.map((unit) => ({
       const errorMessage =
         err.response?.data?.message ||
         err.response?.data?.error?.message ||
-        "Failed to add unit";
+      t("Failed to add unit");
 
       const errorDetails = err.response?.data?.error?.details;
 
@@ -144,8 +146,9 @@ const baseUnitOptions = unitsList.map((unit) => ({
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       <AddPage
-        title="Add New Unit"
-        description="Create a new unit of measurement"
+        title={t("Add New Unit")}
+        description={t("Create a new unit of measurement")}
+        submitButtonText={t("Create Unit")}
         fields={fields}
         onSubmit={handleSubmit}
         onCancel={() => navigate("/unit")}
@@ -156,7 +159,6 @@ const baseUnitOptions = unitsList.map((unit) => ({
           operator_value: 1,
         }}
         loading={loading}
-        submitButtonText="Create Unit"
       />
     </div>
   );

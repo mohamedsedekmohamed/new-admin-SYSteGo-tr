@@ -5,18 +5,20 @@ import AddPage from "@/components/AddPage";
 import { toast } from "react-toastify";
 // ⭐️ استيراد الـ Hook المخصص
 import usePost from "@/hooks/usePost"; 
+import { useTranslation } from "react-i18next";
 
 const WareHouseAdd = () => {
   const navigate = useNavigate();
-  
+  const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   // ⭐️ استخدام usePost: تحديد المسار وجلب postData وحالة التحميل loading
   const { postData, loading } = usePost("/api/admin/warehouse/");
 
   const fields = [
-    { key: "name", label: "Name", required: true },
-    { key: "address", label: "Address", required: true },
-    { key: "phone", label: "Phone", required: true },
-    { key: "email", label: "Email", type: "email", required: true },
+    { key: "name", label: t("Name"), required: true },
+    { key: "address", label: t("Address"), required: true },
+    { key: "phone", label: t("Phone"), required: true },
+    { key: "email", label: t("Email"), type: "email", required: true },
     // إضافة حقل اختياري لتحديد ما إذا كان المستودع هو المستودع الافتراضي
   ];
 
@@ -25,14 +27,14 @@ const WareHouseAdd = () => {
       // ⭐️ استخدام postData بدلاً من api.post
       await postData(data);
       
-      toast.success("Warehouse added successfully! 🎉");
+      toast.success(t("Warehouse added successfully"));
       navigate("/warehouse");
     } catch (err) {
       // ✅ التعامل مع الأخطاء التفصيلية (مطابقة لـ AdminAdd.jsx)
       const errorMessage =
         err.response?.data?.error?.message ||
         err.response?.data?.message ||
-        "Failed to add warehouse";
+        t("Failed to add warehouse");
 
       const errorDetails = err.response?.data?.error?.details;
 
@@ -49,8 +51,8 @@ const WareHouseAdd = () => {
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       <AddPage
-        title="Add Warehouse"
-        description="Fill in the warehouse details"
+        title={t("Add Warehouse")}
+        description={t("Fill in the warehouse details")}
         fields={fields}
         onSubmit={handleSubmit}
         onCancel={() => navigate("/warehouse")}

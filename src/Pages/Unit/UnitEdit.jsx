@@ -5,11 +5,13 @@ import api from "@/api/api";
 import { toast } from "react-toastify";
 import Loader from "@/components/Loader";
 import AddPage from "@/components/AddPage";
+import { useTranslation } from "react-i18next";
 
 export default function UnitEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const { putData, loading: updating } = usePut(`/api/admin/units/${id}`);
 
   const [unitData, setUnitData] = useState(null);
@@ -19,29 +21,34 @@ export default function UnitEdit() {
   // ✅ استخدام useMemo لتعريف الحقول بناءً على baseUnits المتغيرة
   const fields = useMemo(
     () => [
-      { key: "name", label: "Name (English)", type: "text", required: true },
-      { key: "ar_name", label: "Name (Arabic)", type: "text", required: true },
-      { key: "code", label: "Code", type: "text", required: true },
+      { key: "name",  label: t("Name(English)"), type: "text", required: true },
+      { key: "ar_name", label:  t("Name(Arabic)"), type: "text", required: true },
+      { key: "code", label: t("Code"), type: "text", required: true },
       {
         key: "base_unit",
-        label: "Base Unit",
+        label:t("BaseUnit"),
         type: "select",
         required: false,
         options: baseUnits, // ستحدث تلقائياً عند جلب البيانات
       },
       {
         key: "operator",
-        label: "Operator",
+        label: t("Operator"),
         type: "select",
         required: true,
         options: [
-          { value: "*", label: "Multiply (*)" },
-          { value: "/", label: "Divide (/)" },
+         { value: "*", label:t("Multiply (*)") },
+        { value: "/", label: t("Divide (/)") },
         ],
       },
-      { key: "operator_value", label: "Operator Value", type: "number", required: true },
-      { key: "is_base_unit", label: "Is Base Unit?", type: "switch" },
-      { key: "status", label: "Active Status", type: "switch" },
+      {
+        key: "operator_value",
+        label: t("OperatorValue"),
+        type: "number",
+        required: true,
+      },
+      { key: "is_base_unit",label: t("Is this a Base Unit?"), type: "switch" },
+      { key: "status",label: t("Active Status"), type: "switch" },
     ],
     [baseUnits]
   );
@@ -56,14 +63,14 @@ export default function UnitEdit() {
         const baseUnitsArray = data?.baseUnits || [];
 
         if (!unit) {
-          toast.error("Unit not found");
+          toast.error(t("Unit not found"));
           navigate("/units");
           return;
         }
 
         // 1. تعبئة خيارات الـ Select
         setBaseUnits(
-          baseUnitsArray.map(u => ({
+          baseUnitsArray.map((u) => ({
             value: u._id,
             label: `${u.name} (${u.code})`,
           }))
@@ -80,10 +87,9 @@ export default function UnitEdit() {
           is_base_unit: unit.is_base_unit || false,
           status: unit.status || false,
         });
-
       } catch (err) {
         console.error("❌ Error fetching unit data:", err);
-        toast.error("Failed to load unit data");
+        toast.error(t("Failed to load unit data"));
         navigate("/units");
       } finally {
         setFetching(false);
@@ -96,10 +102,10 @@ export default function UnitEdit() {
   const handleSubmit = async (formData) => {
     try {
       await putData(formData);
-      toast.success("Unit updated successfully!");
-      navigate("/units");
+      toast.success(t("Unit updated successfully"));
+      navigate("/unit");
     } catch (err) {
-      toast.error("Failed to update unit",err);
+      toast.error("Failed to update unit", err);
     }
   };
 
@@ -109,12 +115,12 @@ export default function UnitEdit() {
     <div className="p-6 bg-gray-100 min-h-screen">
       {unitData && (
         <AddPage
-          title={`Edit Unit: ${unitData.name}`}
-          description="Update unit details"
+          title={`${t("Edit Unit")}: ${unitData.name}`}
+          description={t("Update unit details")}
           fields={fields}
           initialData={unitData}
           onSubmit={handleSubmit}
-          onCancel={() => navigate("/units")}
+          onCancel={() => navigate("/unit")}
           loading={updating}
         />
       )}

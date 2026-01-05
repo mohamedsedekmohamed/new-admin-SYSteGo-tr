@@ -5,11 +5,13 @@ import api from "@/api/api";
 import { toast } from "react-toastify";
 import Loader from "@/components/Loader";
 import AddPage from "@/components/AddPage";
+import { useTranslation } from "react-i18next";
 
 export default function SupplierEdit() {
   const { id } = useParams();
   const navigate = useNavigate();
-
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
   const { putData, loading: updating } = usePut(`/api/admin/supplier/${id}`);
 
   const [supplierData, setSupplierData] = useState(null);
@@ -26,14 +28,14 @@ export default function SupplierEdit() {
 
   // تحديث الـ fields ديناميكياً
   const fields = useMemo(() => [
-    { key: "username", label: "Username", required: true },
-    { key: "company_name", label: "Company Name", required: true },
-    { key: "email", label: "Email", type: "email", required: true },
-    { key: "phone_number", label: "Phone Number", required: true },
-    { key: "address", label: "Address", required: true },
+    { key: "username", label: t("Username"), required: true },
+    { key: "company_name", label: t("CompanyName"), required: true },
+    { key: "email", label: "Email", type: t("email"), required: true },
+    { key: "phone_number", label: t("PhoneNumber"), required: true },
+    { key: "address", label: t("Address"), required: true },
  {
     key: "countryId",
-    label: "Country",
+    label: t("Country"),
     type: "select",
     required: true,
     options: allCountries.map((country) => ({
@@ -47,7 +49,7 @@ export default function SupplierEdit() {
   },
 {
     key: "cityId",
-    label: "City",
+    label: t("City"),
     type: "select",
     required: true,
     options: availableCities.map((city) => ({
@@ -57,7 +59,7 @@ export default function SupplierEdit() {
       // إذا مفيش مدن للدولة المختارة، نعطل الـ select
     disabled: !selectedCountryId || availableCities.length === 0,
     },
-    { key: "image", label: "Image", type: "image", required: true },
+    { key: "image", label: t("Image"), type: "image", required: true },
   ],[allCountries, availableCities, selectedCountryId]);
 
 useEffect(() => {
@@ -70,7 +72,7 @@ useEffect(() => {
       const countriesList = res.data?.data?.countries || [];
 
       if (!supplier) {
-        toast.error("Supplier not found.");
+        toast.error(t("Supplier not found"));
         navigate("/supplier");
         return;
       }
@@ -101,7 +103,7 @@ useEffect(() => {
       setSelectedCountryId(initialData.countryId);
 
     } catch (err) {
-      toast.error("Failed to fetch supplier data");
+      toast.error(t("Failed to fetch supplier data"));
       console.error("❌ Error fetching supplier:", err);
     } finally {
       setFetching(false);
@@ -114,13 +116,13 @@ useEffect(() => {
   const handleSubmit = async (formData) => {
     try {
       await putData(formData);
-      toast.success("Supplier updated successfully!");
+      toast.success(t("Supplier updated successfully"));
       navigate("/supplier");
     } catch (err) {
       const errorMessage =
         err.response?.data?.error?.message ||
         err.response?.data?.message ||
-        "Failed to update supplier";
+        t("Failed to update supplier");
 
       const errorDetails = err.response?.data?.error?.details;
 
@@ -142,8 +144,8 @@ useEffect(() => {
     <div className="p-6 bg-gray-100 min-h-screen">
       {supplierData && (
         <AddPage
-          title={`Edit Supplier: ${supplierData.username || "..."}`}
-          description="Update supplier details"
+          title={`${t("EditSupplier")}: ${supplierData.username || "..."}`}
+          description={t("Update supplier details")}
           fields={fields}
           initialData={supplierData}
           onSubmit={handleSubmit}

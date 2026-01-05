@@ -4,48 +4,50 @@ import { useNavigate } from "react-router-dom";
 import AddPage from "@/components/AddPage";
 import api from "@/api/api";
 import { toast } from "react-toastify";
+import { useTranslation } from "react-i18next";
 
 const TaxesAdd = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+const { t ,i18n } = useTranslation();
+ const isRTL = i18n.language === "ar";
+    const fields = [
+      {
+        key: "name",
+        label: t("Name(English)"),
+        type: "text",
+        required: true,
+    placeholder: t("e.g. Tax (10%)"), // مثال: ضريبة (10%)
+      },
 
-  const fields = [
-    {
-      key: "name",
-      label: "Name (English)",
-      type: "text",
-      required: true,
-      placeholder: "e.g. Tax (10%)",
-    },
-
-    {
-      key: "type",
-      label: "Tax Type",
-      type: "select",
-      required: true,
-      options: [
-        { value: "percentage", label: "Percentage (%)" },
-        { value: "fixed", label: "Fixed Amount" },
-      ],
-      placeholder: "Select tax type",
-    },
-    {
-      key: "amount",
-      label: "Amount",
-      type: "number",
-      required: true,
-      min: 0,
-      step: "any",
-      placeholder: "e.g. 10",
-      helperText: "For percentage, enter 10 for 10%",
-    },
-    {
-      key: "status",
-      label: "Active Status",
-      type: "switch",
-      required: false,
-    },
-  ];
+      {
+        key: "type",
+    label: t("Tax Type"), // نوع الضريبة
+        type: "select",
+        required: true,
+        options: [
+         { value: "percentage", label: t("Percentage (%)") }, // نسبة مئوية (%)
+      { value: "fixed", label: t("Fixed Amount") },        // قيمة ثابتة
+    ],
+    placeholder: t("Select tax type"), // اختر نوع الضريبة
+      },
+      {
+        key: "amount",
+    label: t("Amount"), // القيمة
+        type: "number",
+        required: true,
+        min: 0,
+        step: "any",
+        placeholder: t("e.g. 10"), // مثال: 10
+    helperText: t("For percentage, enter 10 for 10%"), // بالنسبة للنسبة المئوية، أدخل 10 لـ 10%
+      },
+      {
+        key: "status",
+    label: t("Active Status"), // الحالة النشطة
+        type: "switch",
+        required: false,
+      },
+    ];
 
   const handleSubmit = async (formData) => {
     setLoading(true);
@@ -63,7 +65,7 @@ const TaxesAdd = () => {
 
       await api.post("/api/admin/taxes", payload);
 
-      toast.success("Tax added successfully!");
+      toast.success(t("Tax added successfully"));
       navigate("/taxes");
     } catch (err) {
       console.error("❌ Error adding tax:", err);
@@ -71,7 +73,7 @@ const TaxesAdd = () => {
       const errorMessage =
         err.response?.data?.message ||
         err.response?.data?.error?.message ||
-        "Failed to add tax";
+        t("Failed to add tax");
 
       toast.error(errorMessage);
     } finally {
@@ -82,8 +84,8 @@ const TaxesAdd = () => {
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
       <AddPage
-        title="Add New Tax"
-        description="Create a new tax"
+        title={t("Add New Tax")}
+        description={t("Create a new tax")}
         fields={fields}
         onSubmit={handleSubmit}
         onCancel={() => navigate("/taxes")}
@@ -93,7 +95,7 @@ const TaxesAdd = () => {
           amount: 10,
         }}
         loading={loading}
-        submitButtonText="Create Tax"
+        submitButtonText={t("Create Tax")}
       />
     </div>
   );
